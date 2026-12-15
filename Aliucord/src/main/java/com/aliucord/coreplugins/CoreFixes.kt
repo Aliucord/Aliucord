@@ -865,7 +865,7 @@ internal class CoreFixes : CorePlugin(Manifest("CoreFixes")) {
     private fun fixTosAgreement() = tryPatch("Fixes faulty ToS agreement click handler") {
         patcher.instead<`WidgetTos$configureAgreementUI$$inlined$with$lambda$1`>("onClick", View::class.java) {
             RestAPI.Companion!!.api.userAgreements(RestAPIParams.UserAgreements.Companion!!.agree()).computationLatest().subscribe {
-                `this$0`.requireActivity().finish()
+                Utils.mainThread.post { `this$0`.requireActivity().finish() }
             }
         }
     }
