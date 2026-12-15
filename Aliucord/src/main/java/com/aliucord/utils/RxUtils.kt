@@ -180,6 +180,12 @@ object RxUtils {
     fun <T> Observable<T>.computationBuffered() = ObservableExtensionsKt.computationBuffered(this)!!
 
     /**
+     * Helper version of Observable.onBackpressureLatest().observeOn(Schedulers.computation()).subscribeOn(Schedulers.computation())
+     */
+    @JvmStatic
+    fun <T> Observable<T>.computationLatest() = ObservableExtensionsKt.computationLatest(this)!!
+
+    /**
      * Helper version of Observable.observeOn(AndroidSchedulers.mainThread())
      */
     @JvmStatic

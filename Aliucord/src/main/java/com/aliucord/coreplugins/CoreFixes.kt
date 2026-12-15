@@ -23,6 +23,7 @@ import com.aliucord.updater.ManagerBuild
 import com.aliucord.utils.*
 import com.aliucord.utils.DimenUtils.dp
 import com.aliucord.utils.RxUtils.computationBuffered
+import com.aliucord.utils.RxUtils.computationLatest
 import com.aliucord.utils.RxUtils.subscribe
 import com.aliucord.utils.RxUtils.ui
 import com.aliucord.utils.ViewUtils.findViewById
@@ -45,6 +46,7 @@ import com.discord.models.domain.emoji.ModelEmojiCustom
 import com.discord.models.domain.emoji.ModelEmojiUnicode
 import com.discord.models.experiments.domain.Experiment
 import com.discord.models.guild.Guild
+import com.discord.restapi.RestAPIParams
 import com.discord.rtcconnection.socket.io.Payloads.Protocol.ProtocolInfo
 import com.discord.stores.*
 import com.discord.stores.updates.ObservationDeck
@@ -88,6 +90,7 @@ import com.discord.widgets.settings.profile.SettingsUserProfileViewModel
 import com.discord.widgets.settings.profile.WidgetEditUserOrGuildMemberProfile
 import com.discord.widgets.status.WidgetForumPostStatus
 import com.discord.widgets.status.WidgetForumPostStatusViewModel
+import com.discord.widgets.tos.`WidgetTos$configureAgreementUI$$inlined$with$lambda$1`
 import com.discord.widgets.user.usersheet.WidgetUserSheet
 import com.discord.widgets.user.usersheet.WidgetUserSheetViewModel
 import com.linecorp.apng.decoder.Apng
@@ -141,6 +144,7 @@ internal class CoreFixes : CorePlugin(Manifest("CoreFixes")) {
         fixNavigationInThreads()
         fixNonce()
         fixMediaSource()
+        fixTosAgreement()
     }
 
     private val WidgetChatList.binding by accessField<FragmentViewBindingDelegate<WidgetChatListBinding>?>($$"binding$delegate")
@@ -857,6 +861,15 @@ internal class CoreFixes : CorePlugin(Manifest("CoreFixes")) {
             param.args[2] = newUri
         }
     }
+
+    private fun fixTosAgreement() = tryPatch("Fixes faulty ToS agreement click handler") {
+        patcher.instead<`WidgetTos$configureAgreementUI$$inlined$with$lambda$1`>("onClick", View::class.java) {
+            RestAPI.Companion!!.api.userAgreements(RestAPIParams.UserAgreements.Companion!!.agree()).computationLatest().subscribe {
+                Utils.mainThread.post { `this$0`.requireActivity().finish() }
+            }
+        }
+    }
+
     private fun tryPatch(label: String, block: () -> Unit) {
         try {
             block()
